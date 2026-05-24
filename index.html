@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Personagem - Os Segredos de Eldric</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #1e1b18;
+            background-image: radial-gradient(circle at 25% 40%, #3a2e24 1.2%, transparent 1.5%);
+            background-size: 34px 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', 'Roboto', 'Georgia', serif;
+            min-height: 100vh;
+        }
+
+        .tabs-container {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 0;
+            padding-left: 15px;
+        }
+
+        .tab-btn {
+            background: #8b734b;
+            color: #fef3e4;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 20px 20px 0 0;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            letter-spacing: 1px;
+        }
+
+        .tab-btn:hover {
+            background: #6f553c;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: #fef7e8;
+            color: #3e2a1c;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-content {
+            display: none;
+            background: transparent;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .sheet {
+            width: 100%;
+            background: #fef7e8;
+            background: linear-gradient(115deg, #fff7ea 0%, #f9efdd 100%);
+            border-radius: 32px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px #dccfaa inset, 0 0 0 6px #c9af7b inset;
+            padding: 28px 32px 32px 32px;
+            position: relative;
+        }
+
+        .sheet::before {
+            content: "❧";
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            font-size: 2rem;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .sheet::after {
+            content: "❦";
+            position: absolute;
+            top: 20px;
+            left: 25px;
+            font-size: 2rem;
+            opacity: 0.08;
+            pointer-events: none;
+        }
+
+        h1 {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: #2f2419;
+            text-align: center;
+            margin: 0 0 6px 0;
+        }
+
+        .subhead {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #a27c4a;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-top: 1px solid #e6d4b5;
+            display: inline-block;
+            width: auto;
+            margin-top: -2px;
+            margin-bottom: 16px;
+            padding-top: 6px;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e3d0ae;
+            padding-bottom: 10px;
+        }
+
+        .row-basic {
+            display: grid;
+            grid-template-columns: 2.2fr 1.3fr 1.5fr 1.5fr 0.9fr;
+            gap: 12px;
+            background: #f4e8d6;
+            padding: 12px 16px;
+            border-radius: 45px;
+            margin-bottom: 20px;
+            border: 1px solid #e3d0ae;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field-group label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: #7c623f;
+            margin-bottom: 4px;
+        }
+
+        input, textarea, select {
+            background: #fffef9;
+            border: 1px solid #d9c49a;
+            border-radius: 22px;
+            padding: 8px 12px;
+            font-family: 'Segoe UI', 'Roboto', monospace;
+            font-size: 0.85rem;
+            outline: none;
+            color: #2b241c;
+            width: 100%;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        /* Estilo para o texto renderizado durante captura */
+        .rendered-text {
+            background: #fffef9;
+            border: 1px solid #d9c49a;
+            border-radius: 22px;
+            padding: 8px 12px;
+            font-family: 'Segoe UI', 'Roboto', monospace;
+            font-size: 0.85rem;
+            color: #2b241c;
+            width: 100%;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.5;
+            min-height: 80px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #b57a3a;
+            box-shadow: 0 0 0 2px rgba(181, 122, 58, 0.2);
+        }
+
+        .attributes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #efe2ce;
+            padding: 14px 18px;
+            border-radius: 45px;
+            border: 1px solid #e2cfaa;
+        }
+
+        .attr-card {
+            flex: 1;
+            text-align: center;
+            background: #fffcf3;
+            border-radius: 35px;
+            padding: 6px 4px;
+            border: 1px solid #ebddbc;
+        }
+
+        .attr-card label {
+            display: block;
+            font-weight: 800;
+            font-size: 0.75rem;
+            color: #8b6946;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .attr-card input {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            width: 70px;
+            margin-top: 4px;
+            padding: 6px 0;
+        }
+
+        .combat-core {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #efe2ce;
+            padding: 14px 20px;
+            border-radius: 45px;
+            margin-bottom: 20px;
+            border: 1px solid #e2cfaa;
+            align-items: center;
+        }
+
+        .stat-block {
+            background: #fffaf0;
+            border-radius: 28px;
+            padding: 8px 16px;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            border: 1px solid #e7d6b4;
+        }
+
+        .stat-block label {
+            font-weight: 800;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #7c613f;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-block input {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            width: 90px;
+            padding: 6px 0;
+        }
+
+        .hp-double {
+            display: flex;
+            gap: 12px;
+            flex: 2;
+            justify-content: center;
+        }
+
+        .hp-mini {
+            background: #fffaf0;
+            border-radius: 28px;
+            padding: 8px 12px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid #e7d6b4;
+        }
+
+        .hp-mini label {
+            font-weight: 800;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #7c613f;
+        }
+
+        .hp-mini input {
+            font-size: 1.2rem;
+            font-weight: bold;
+            width: 85px;
+            text-align: center;
+        }
+
+        .skills-section {
+            margin: 16px 0 18px;
+        }
+
+        .skills-title {
+            font-size: 1rem;
+            font-weight: 800;
+            background: #decb9e;
+            display: inline-flex;
+            padding: 5px 24px;
+            border-radius: 45px;
+            margin-bottom: 12px;
+            color: #2c241a;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 8px 20px;
+            background: #f6ecdd;
+            padding: 16px 22px;
+            border-radius: 38px;
+            border: 1px solid #e7d4b2;
+        }
+
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fffef8;
+            padding: 5px 14px;
+            border-radius: 45px;
+            border: 1px solid #ebddbc;
+        }
+
+        .skill-name {
+            flex: 2;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #3b2c1b;
+        }
+
+        .skill-name span {
+            font-size: 0.6rem;
+            color: #a47e50;
+        }
+
+        .skill-check {
+            width: 55px;
+            text-align: center;
+            padding: 5px 0;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        .attack-section, .equip-section {
+            margin: 14px 0;
+            background: #efe2ce;
+            padding: 14px 20px;
+            border-radius: 38px;
+            border: 1px solid #e2cfaa;
+        }
+
+        .section-header {
+            font-weight: 800;
+            font-size: 0.95rem;
+            border-left: 6px solid #bb8b5c;
+            padding-left: 14px;
+            margin: 0 0 12px 0;
+            color: #4f371e;
+        }
+
+        .attack-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            background: #fffdf5;
+            padding: 8px 16px;
+            border-radius: 55px;
+            border: 1px solid #e2cf9e;
+        }
+
+        .attack-name {
+            flex: 2;
+            min-width: 140px;
+        }
+        .attack-bonus {
+            flex: 1;
+            min-width: 85px;
+        }
+        .attack-damage {
+            flex: 2;
+            min-width: 140px;
+        }
+
+        .double-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .history-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .history-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            background: #f4e8d6;
+            padding: 16px 20px;
+            border-radius: 35px;
+            border: 1px solid #e3d0ae;
+        }
+
+        .history-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-field label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: #7c623f;
+            margin-bottom: 5px;
+        }
+
+        .aparencia-area, .caracteristicas-area, .historia-area {
+            background: #f4e8d6;
+            padding: 16px 20px;
+            border-radius: 35px;
+            border: 1px solid #e3d0ae;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .btn-action {
+            background: #6f553c;
+            color: #fef3e4;
+            border: none;
+            font-size: 0.9rem;
+            padding: 10px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-action:hover {
+            background: #533e2a;
+            transform: translateY(-2px);
+        }
+
+        .btn-image {
+            background: #7d6b4a;
+        }
+
+        .btn-secondary {
+            background: #9e7b56;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.65rem;
+            color: #b69060;
+        }
+
+        .remove-attack {
+            background: #bc8a6a;
+            border: none;
+            border-radius: 35px;
+            padding: 5px 14px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+
+        .remove-attack:hover {
+            background: #9b6848;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #c9b88a;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+<div class="tabs-container">
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab1">FICHA PRINCIPAL</button>
+        <button class="tab-btn" data-tab="tab2">HISTORIA & CARACTERÍSTICAS</button>
+    </div>
+
+    <!-- Aba 1 - Ficha Principal -->
+    <div class="tab-content active" id="tab1">
+        <div class="sheet" id="sheetMain">
+            <div class="header-title">
+                <h1>OS SEGREDOS DE ELDRIC</h1>
+                <div class="subhead">Ficha de Personagem — Crônicas do Destino</div>
+            </div>
+
+            <div class="row-basic">
+                <div class="field-group"><label>NOME DO PERSONAGEM</label><input type="text" id="charName" placeholder=""></div>
+                <div class="field-group"><label>CLASSE</label><input type="text" id="charClass" placeholder=""></div>
+                <div class="field-group"><label>RAÇA</label><input type="text" id="charRace" placeholder=""></div>
+                <div class="field-group"><label>ANTECEDENTES</label><input type="text" id="background" placeholder=""></div>
+                <div class="field-group"><label>NIVEL</label><input type="text" id="level" placeholder=""></div>
+            </div>
+
+            <div class="attributes">
+                <div class="attr-card"><label>FORÇA</label><input type="text" id="str" placeholder=""></div>
+                <div class="attr-card"><label>DESTREZA</label><input type="text" id="dex" placeholder=""></div>
+                <div class="attr-card"><label>CONSTITUIÇÃO</label><input type="text" id="con" placeholder=""></div>
+                <div class="attr-card"><label>INTELIGÊNCIA</label><input type="text" id="int" placeholder=""></div>
+                <div class="attr-card"><label>SABEDORIA</label><input type="text" id="wis" placeholder=""></div>
+                <div class="attr-card"><label>CARISMA</label><input type="text" id="cha" placeholder=""></div>
+            </div>
+
+            <div class="combat-core">
+                <div class="stat-block"><label>CLASSE DE ARMADURA</label><input type="text" id="ac" placeholder=""></div>
+                <div class="hp-double">
+                    <div class="hp-mini"><label>PONTOS DE VIDA MAXIMOS</label><input type="text" id="hpMax" placeholder=""></div>
+                    <div class="hp-mini"><label>PONTOS DE VIDA ATUAIS</label><input type="text" id="hpCurrent" placeholder=""></div>
+                    <div class="hp-mini"><label>DADO DE VIDA</label><input type="text" id="hitDice" placeholder=""></div>
+                </div>
+            </div>
+
+            <div class="skills-section">
+                <div class="skills-title">PERICIAS & OFICIOS</div>
+                <div class="skills-grid" id="skillsGrid"></div>
+            </div>
+
+            <div class="attack-section">
+                <div class="section-header">ATAQUES & ARTES ARCANAS</div>
+                <div id="attacksContainer">
+                    <div class="attack-row">
+                        <input type="text" class="attack-name" placeholder="">
+                        <input type="text" class="attack-bonus" placeholder="">
+                        <input type="text" class="attack-damage" placeholder="">
+                        <button type="button" class="remove-attack">Remover</button>
+                    </div>
+                </div>
+                <button type="button" id="addAttackBtn" style="background:#dbba87; border:none; border-radius: 45px; padding: 6px 20px; margin-top: 8px; cursor:pointer; font-weight:bold; color:#2f2416; font-size:0.8rem;">+ Adicionar Ataque/Conjuração</button>
+            </div>
+
+            <div class="double-col">
+                <div class="equip-section">
+                    <div class="section-header">EQUIPAMENTO & RELIQUIAS</div>
+                    <textarea id="equipment" rows="4" placeholder=""></textarea>
+                </div>
+                <div class="equip-section">
+                    <div class="section-header">SOMBRAS & FRAQUEZAS</div>
+                    <textarea id="flaws" rows="4" placeholder=""></textarea>
+                </div>
+            </div>
+
+            <div class="equip-section">
+                <div class="section-header">LEMBRETES & IDIOMAS</div>
+                <textarea id="notes" rows="2" placeholder=""></textarea>
+            </div>
+
+            <footer>
+                <div class="btn-group">
+                    <button class="btn-action btn-image" id="saveMainImageBtn">Salvar Ficha Principal como PNG</button>
+                    <button class="btn-action btn-secondary" id="backupMainHtmlBtn">Salvar HTML editavel</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Aba 2 - Historia e Características -->
+    <div class="tab-content" id="tab2">
+        <div class="sheet" id="sheetHistory">
+            <div class="header-title">
+                <h1>OS SEGREDOS DE ELDRIC</h1>
+                <div class="subhead">Historia & Características do Personagem</div>
+            </div>
+
+            <div class="history-grid">
+                <div class="history-row">
+                    <div class="history-field"><label>IDADE</label><input type="text" id="age" placeholder=""></div>
+                    <div class="history-field"><label>ALTURA</label><input type="text" id="height" placeholder=""></div>
+                    <div class="history-field"><label>PESO</label><input type="text" id="weight" placeholder=""></div>
+                    <div class="history-field"><label>OLHOS</label><input type="text" id="eyes" placeholder=""></div>
+                    <div class="history-field"><label>PELE</label><input type="text" id="skin" placeholder=""></div>
+                    <div class="history-field"><label>CABELOS</label><input type="text" id="hair" placeholder=""></div>
+                </div>
+
+                <div class="aparencia-area">
+                    <div class="section-header">APARÊNCIA DO PERSONAGEM</div>
+                    <textarea id="appearance" rows="5" placeholder="Descreva a aparencia fisica..."></textarea>
+                </div>
+
+                <div class="historia-area">
+                    <div class="section-header">HISTORIA DO PERSONAGEM</div>
+                    <textarea id="backstory" rows="6" placeholder="Historia de fundo, origem, eventos importantes..."></textarea>
+                </div>
+
+                <div class="caracteristicas-area">
+                    <div class="section-header">OUTRAS CARACTERÍSTICAS E HABILIDADES</div>
+                    <textarea id="otherTraits" rows="5" placeholder="Habilidades especiais, talentos, ideais..."></textarea>
+                </div>
+            </div>
+
+            <footer>
+                <div class="btn-group">
+                    <button class="btn-action btn-image" id="saveHistoryImageBtn">Salvar Historia como PNG</button>
+                    <button class="btn-action btn-secondary" id="backupHistoryHtmlBtn">Salvar HTML editavel</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    const skillsList = [
+        { name: "Acrobacia", attr: "Des" }, { name: "Arcanismo", attr: "Int" }, { name: "Atletismo", attr: "For" },
+        { name: "Atuação", attr: "Car" }, { name: "Enganação", attr: "Car" }, { name: "Furtividade", attr: "Des" },
+        { name: "História", attr: "Int" }, { name: "Intimidação", attr: "Car" }, { name: "Intuição", attr: "Sab" },
+        { name: "Investigação", attr: "Int" }, { name: "Lidar com Animais", attr: "Sab" }, { name: "Medicina", attr: "Sab" },
+        { name: "Natureza", attr: "Int" }, { name: "Percepção", attr: "Sab" }, { name: "Persuasão", attr: "Car" },
+        { name: "Prestidigitação", attr: "Des" }, { name: "Religião", attr: "Int" }, { name: "Sobrevivência", attr: "Sab" }
+    ];
+
+    function buildSkillsGrid() {
+        const container = document.getElementById("skillsGrid");
+        if (!container) return;
+        container.innerHTML = "";
+        skillsList.forEach(skill => {
+            const div = document.createElement("div");
+            div.className = "skill-item";
+            div.innerHTML = `
+                <div class="skill-name">${skill.name} <span>(${skill.attr})</span></div>
+                <input type="text" class="skill-check" placeholder="" data-skill="${skill.name}">
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function addAttackRow() {
+        const container = document.getElementById("attacksContainer");
+        const newRow = document.createElement("div");
+        newRow.className = "attack-row";
+        newRow.innerHTML = `
+            <input type="text" class="attack-name" placeholder="">
+            <input type="text" class="attack-bonus" placeholder="">
+            <input type="text" class="attack-damage" placeholder="">
+            <button type="button" class="remove-attack">Remover</button>
+        `;
+        container.appendChild(newRow);
+        const removeBtn = newRow.querySelector(".remove-attack");
+        removeBtn.addEventListener("click", function() {
+            if (container.querySelectorAll(".attack-row").length > 1) {
+                newRow.remove();
+            } else {
+                alert("É necessário manter pelo menos um campo de ataque.");
+            }
+        });
+    }
+
+    function initAttacks() {
+        const container = document.getElementById("attacksContainer");
+        const firstRow = container.querySelector(".attack-row");
+        if (firstRow) {
+            const removeBtn = firstRow.querySelector(".remove-attack");
+            if (removeBtn && !removeBtn.hasListener) {
+                removeBtn.addEventListener("click", function() {
+                    if (container.querySelectorAll(".attack-row").length > 1) {
+                        firstRow.remove();
+                    } else {
+                        alert("Mantenha pelo menos um ataque");
+                    }
+                });
+                removeBtn.hasListener = true;
+            }
+        }
+    }
+
+    // Substitui textareas por divs com o texto completo para captura
+    function replaceTextareasWithDivs(element) {
+        const textareas = element.querySelectorAll('textarea');
+        const replacements = [];
+        
+        textareas.forEach(ta => {
+            const div = document.createElement('div');
+            div.className = 'rendered-text';
+            div.textContent = ta.value;
+            div.style.whiteSpace = 'pre-wrap';
+            div.style.wordWrap = 'break-word';
+            div.style.minHeight = Math.max(80, ta.scrollHeight) + 'px';
+            
+            // Copia estilos relevantes
+            const computedStyle = window.getComputedStyle(ta);
+            div.style.fontFamily = computedStyle.fontFamily;
+            div.style.fontSize = computedStyle.fontSize;
+            div.style.lineHeight = computedStyle.lineHeight;
+            div.style.backgroundColor = computedStyle.backgroundColor;
+            div.style.border = computedStyle.border;
+            div.style.borderRadius = computedStyle.borderRadius;
+            div.style.padding = computedStyle.padding;
+            
+            // Substitui
+            ta.parentNode.insertBefore(div, ta);
+            ta.style.display = 'none';
+            ta.__replacedByDiv = div;
+            replacements.push(ta);
+        });
+        
+        return replacements;
+    }
+    
+    function restoreTextareas(replacements) {
+        replacements.forEach(ta => {
+            if (ta.__replacedByDiv) {
+                ta.__replacedByDiv.remove();
+                ta.style.display = '';
+                delete ta.__replacedByDiv;
+            }
+        });
+    }
+
+    async function saveAsImage(elementId, fileName, buttonId) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        
+        const btn = document.getElementById(buttonId);
+        const originalText = btn.innerText;
+        btn.innerText = "Gerando imagem...";
+        btn.disabled = true;
+        
+        // Substitui textareas por divs com texto completo
+        const replacements = replaceTextareasWithDivs(element);
+        
+        // Aguarda reflow
+        await new Promise(resolve => setTimeout(resolve, 150));
+        
+        if (typeof html2canvas === 'undefined') {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+            script.onload = async () => {
+                await captureImage(element, fileName, btn, originalText, replacements);
+            };
+            script.onerror = () => {
+                alert("Erro ao carregar biblioteca.");
+                restoreTextareas(replacements);
+                btn.innerText = originalText;
+                btn.disabled = false;
+            };
+            document.head.appendChild(script);
+        } else {
+            await captureImage(element, fileName, btn, originalText, replacements);
+        }
+    }
+    
+    async function captureImage(element, fileName, btn, originalText, replacements) {
+        try {
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            const canvas = await html2canvas(element, {
+                scale: 3,
+                backgroundColor: '#fef7e8',
+                logging: false,
+                useCORS: false,
+                allowTaint: false,
+                windowWidth: element.scrollWidth,
+                windowHeight: element.scrollHeight
+            });
+            
+            const imageData = canvas.toDataURL('image/png', 1.0);
+            const link = document.createElement('a');
+            link.href = imageData;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao gerar imagem. Tente novamente.');
+        } finally {
+            restoreTextareas(replacements);
+            btn.innerText = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    function saveAsHtml(elementToClone, fileName) {
+        const clone = elementToClone.cloneNode(true);
+        const wrapper = document.createElement('div');
+        wrapper.appendChild(clone);
+        const styles = document.querySelector('style').innerHTML;
+        const htmlContent = `<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><title>Ficha Eldric</title><style>${styles} body { background: #1e1b18; padding: 40px; } .btn-group, .btn-action { display: none; }</style></head><body style="background:#1e1b18;padding:40px;">${wrapper.innerHTML}</body></html>`;
+        const blob = new Blob([htmlContent], { type: "text/html" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // Controle de abas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        });
+    });
+
+    // Inicialização
+    window.addEventListener("DOMContentLoaded", () => {
+        buildSkillsGrid();
+        initAttacks();
+
+        document.getElementById("addAttackBtn").addEventListener("click", addAttackRow);
+        
+        document.getElementById("saveMainImageBtn").addEventListener("click", () => saveAsImage("sheetMain", "ficha_principal_eldric.png", "saveMainImageBtn"));
+        document.getElementById("backupMainHtmlBtn").addEventListener("click", () => saveAsHtml(document.getElementById("sheetMain"), "ficha_principal_eldric.html"));
+        
+        document.getElementById("saveHistoryImageBtn").addEventListener("click", () => saveAsImage("sheetHistory", "ficha_historia_eldric.png", "saveHistoryImageBtn"));
+        document.getElementById("backupHistoryHtmlBtn").addEventListener("click", () => saveAsHtml(document.getElementById("sheetHistory"), "ficha_historia_eldric.html"));
+        
+        document.querySelectorAll(".attack-row .remove-attack").forEach(btn => {
+            if (!btn.hasListener) {
+                btn.addEventListener("click", function(e) {
+                    const row = e.target.closest(".attack-row");
+                    const container = document.getElementById("attacksContainer");
+                    if (container.querySelectorAll(".attack-row").length > 1) {
+                        row.remove();
+                    } else {
+                        alert("Você precisa ter pelo menos um ataque registrado.");
+                    }
+                });
+                btn.hasListener = true;
+            }
+        });
+    });
+</script>
+</body>
+</html>
